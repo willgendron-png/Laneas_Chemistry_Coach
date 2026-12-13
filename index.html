@@ -14,6 +14,13 @@
 @keyframes pump{0%,100%{transform:rotate(-12deg)}25%{transform:rotate(-53deg)}50%{transform:rotate(-17deg)}75%{transform:rotate(48deg)}}
 body.still *,body.still *:after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}}
+.petbox{background:linear-gradient(117deg,#fff,#ecf4ff);padding:15px}.petbox details{margin:0;padding:11px;font-size:15px}.petbox input,.petbox select{font-size:16px}.petrow{display:flex;align-items:center;gap:12px;text-align:left;overflow-wrap:anywhere}.petrow>div{flex:1;min-width:0}.portrait{width:72px;flex:none;overflow:visible}.petbox .portrait{width:94px}.petbtn{display:block;text-align:left;background:#edf4ff;border:1px solid #c8d9f5;box-shadow:none;padding:8px 12px;width:100%;margin-top:12px}.petbox .petbtn{background:white}.note .petrow{font-size:15px}.blink{animation:blinky 4s infinite}.scurry .fore,.scurry .hind{animation:feet .17s ease-in-out infinite alternate}.scurry .hind{animation-direction:alternate-reverse}.scurry{animation:trot .17s ease-in-out infinite alternate}.yay{animation:leap .58s ease-out}.thinking{animation:nod .6s ease-in-out;transform-origin:60px 78px}.hedge.idle{animation:trot 2s ease-in-out infinite alternate}
+@keyframes blinky{0%,43%,48%,100%{transform:scaleY(1)}45%,46%{transform:scaleY(.08)}}@keyframes feet{from{transform:translate(-6px,-2px) rotate(-12deg)}to{transform:translate(6px,1px) rotate(18deg)}}@keyframes trot{to{transform:translateY(-3px)}}@keyframes leap{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}75%{transform:translateY(-2px)}}@keyframes nod{50%{transform:rotate(7deg)}}
+.denart{width:100%;display:block;border-radius:19px;margin:12px 0;box-shadow:0 4px 0 #c4d2e9}
+#activities{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}#activities button{flex:auto;padding:8px}#items .tile{padding:12px 0 4px;gap:5px}#items button:disabled{opacity:.7}
+.roll{animation:spin 2.6s linear infinite;transform-origin:0 0}.explore{animation:dashden 3s ease-in-out infinite}.ponytail{transform-origin:0 0;animation:swayhair .34s ease-in-out infinite}
+@keyframes dashden{0%,100%{transform:translateX(-14px)}45%,55%{transform:translateX(89px)}}
+@keyframes swayhair{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(17deg)}}
 </style>
 <header><div><b><span>Lanea’s</span> Lab</b><small id="xp"></small><button id="motion" onclick="motion(true)">Motion on</button></div></header><main id="view"></main><nav id="nav"></nav>
 <script>
@@ -25,7 +32,7 @@ const ready=()=>seq(55).filter(i=>db.scores[i]===2),weak=()=>seq(55).filter(i=>d
 const icons=['M3 20V5l6-2 6 2 6-2v15l-6 2-6-2zM9 3v15m6-13v15','M8 3h8m-6 0v7L3 20h18l-7-10V3M7 15h10','M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1v14','M6 4h12v17H6zM9 2h6v4H9zM9 11h6m-6 5h6','M4 20V10m8 10V4m8 16v-7']
 function show(tab,s){save();$('nav').innerHTML=['Course','Games','Guide','Final','Progress'].map((t,i)=>btn('<svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round"><path d="'+icons[i]+'"/></svg>'+t,['home()','games()','guide()','examMenu()','stats()'][i],tab===i?'on':'')).join('');v.innerHTML=(local?'':'<p>Storage blocked. Progress lasts for this session.</p>')+s;scrollTo(0,0)}
 const scene='<svg viewBox="0 0 600 112" preserveAspectRatio="none" aria-hidden="true"><path fill="#6394dc" d="M0 68L95 28 173 65 305 13 360 42 450 2 600 58V112H0Z"/><path fill="white" d="M242 38L305 13 354 39 319 29 309 36 292 27ZM384 32L450 2 529 32 474 20 460 26 445 17 429 26Z"/><path fill="#1c559e" d="M0 50Q200 106 380 54T600 58V112H0Z"/><path fill="#001e45" d="M0 70Q160 38 326 80T600 61V112H0Z"/><path fill="#c3d9fa" d="M270 112 Q440 94 314 77 Q469 96 357 112Z"/>'+seq(23).map(i=>'<path fill="#001e45" transform="translate('+(i<12?i*21:400+(i-12)*20)+' '+(68+Math.sin(i)*7+(i>11?20:0))+') scale('+(0.6+i%5*.19)+')" d="M0 -37L-10 -16H-6L-15 2H15L6 -16H10Z"/>').join('')+'</svg>'
-function home(){let r=ready(),next=seq(55).find(i=>!r.includes(i))??0,k=Math.floor(next/5);show(0,'<section class="hero"><small>Panther Chemistry / Cross-country</small><h1>Run the ridge</h1><p>11 legs · 55 questions · Your pace</p>'+scene+'</section><section><div class="row"><small>Independent answers</small><b>'+r.length+' / 55</b></div>'+trail(r.length,55,false,true)+big((r.length===55?'Replay':'Continue')+' · '+titles[k],'leg('+k+')')+(weak().length?btn('Review '+weak().length+' to practice','review()','wide'):'')+'</section><section><small>Daily challenge</small><h3>Three quick questions</h3><p>Start with missed questions, then revisit earlier topics.</p>'+btn('Start daily practice','daily()','wide soft')+'</section><h2>Your course</h2><div class="route">'+titles.map((t,i)=>{let n=r.filter(j=>Math.floor(j/5)===i).length;return btn('<span class="num">'+(n===5?'5/5':i+1)+'</span><span>'+t+'<small>Q '+(5*i+1)+' to '+(5*i+5)+' · '+n+' of 5</small></span>','leg('+i+')','leg '+(i===k?'primary':''))}).join('')+'</div>')}
+function home(){let r=ready(),next=seq(55).find(i=>!r.includes(i))??0,k=Math.floor(next/5);show(0,'<section class="hero"><small>Panther Chemistry / Cross-country</small><h1>Run the ridge</h1><p>11 legs · 55 questions · Your pace</p>'+scene+'</section><section><div class="row"><small>Independent answers</small><b>'+r.length+' / 55</b></div>'+trail(r.length,55,false,true)+big((r.length===55?'Replay':'Continue')+' · '+titles[k],'leg('+k+')')+(weak().length?btn('Review '+weak().length+' to practice','review()','wide'):'')+'</section>'+petHome()+'<section><small>Daily challenge</small><h3>Three quick questions</h3><p>Start with missed questions, then revisit earlier topics.</p>'+btn('Start daily practice','daily()','wide soft')+'</section><h2>Your course</h2><div class="route">'+titles.map((t,i)=>{let n=r.filter(j=>Math.floor(j/5)===i).length;return btn('<span class="num">'+(n===5?'5/5':i+1)+'</span><span>'+t+'<small>Q '+(5*i+1)+' to '+(5*i+5)+' · '+n+' of 5</small></span>','leg('+i+')','leg '+(i===k?'primary':''))}).join('')+'</div>')}
 let run,item,help,done
 function track(n,k){return trail(n,k)}
 function leg(k){start(titles[k],mix(seq(5).map(i=>5*k+i)).map(mc),0,k)}
@@ -35,11 +42,11 @@ function mc(i){let [q,h,a,right,...wrong]=Q[i];return {i,q,h,a,right,wrong}}
 function start(title,list,tab=1,k=-1){run={title,list,tab,k,n:0,clean:0,earned:0,miss:[]};ask()}
 function ask(){let {title,list,n,tab}=run;if(n===list.length)return finish();item=list[n];help=false;done=false
 let {q,right,wrong,custom}=item
-show(tab,'<div class="row"><small>'+title+'</small><b>'+(n+1)+' / '+list.length+'</b></div>'+(tab===0?track(n,list.length):title.startsWith('Mole Mountain')?trail(n,list.length,true):meter(n,list.length))+'<section><small>'+(item.i!=null?'Question '+(item.i+1):'Practice round')+'</small><h2>'+q+'</h2><div id="task"></div><div id="hint">'+btn('Show a hint','hint()','wide soft')+'</div><div id="feed" aria-live="polite"></div></section>')
+show(tab,'<div class="row"><small>'+title+'</small><b>'+(n+1)+' / '+list.length+'</b></div>'+(tab===0?track(n,list.length):title.startsWith('Mole Mountain')?trail(n,list.length,true):meter(n,list.length))+'<section><small>'+(item.i!=null?'Question '+(item.i+1):'Practice round')+'</small><h2>'+q+'</h2><div id="task"></div><div id="hint">'+sight()+'</div><div id="feed" aria-live="polite"></div></section>')
 if(custom)custom();else {$('task').innerHTML=mix([right,...wrong]).map(t=>btn(t,'pick(this)','wide opt')).join('');if(title.startsWith('Chemistry Detective'))detectPanel()}
 $('task').classList.add('fadeup')
 }
-function hint(){help=true;$('hint').innerHTML='<div class="note">'+item.h+'</div>'+btn('Walk me through it','explain()','wide')}
+function hint(){help=true;$('hint').innerHTML='<div class="note">'+petRow(item.h,'thinking')+'</div>'+btn('Walk me through it','explain()','wide')}
 function explain(){$('hint').innerHTML='<div class="note">'+item.a+'</div>'}
 function pick(b){if(done)return;let ok=b.textContent===item.right;b.classList.add(ok?'good':'warn');b.disabled=true;check(ok,b.textContent)}
 function check(ok,val=''){if(done)return;let {i,a,h}=item;if(!ok){help=true;let tip=h
@@ -48,10 +55,10 @@ if([21,24,25,26].includes(i)&&/^(4.01|3.20|3.60|1.60)/.test(val))tip='Check the 
 if(i===22&&val.startsWith('59'))tip='Read the subscript after fluorine. How many F atoms does it count?';if(i===26&&val.startsWith('4.52'))tip='You counted whole formula units. Each has three chloride ions.'
 if(i===50&&val.startsWith('36'))tip='Check the oxygen subscript. Each molecule contributes two oxygen atoms.';if(i===48)tip='Three moles already weigh over 132 g. Put mol on the bottom of your conversion factor.'
 if(i===14&&val==='13 cm')tip='The rounding is right. Multiply cm by cm to get the area unit.'
-$('feed').innerHTML='<div class="note warn"><b>Try again.</b> '+tip+'</div>';if(i!=null){db.scores[i]=1;save()}return}
+$('feed').innerHTML='<div class="note warn">'+petRow('Try again. '+tip,'thinking')+'</div>';if(i!=null){db.scores[i]=1;save()}return}
 done=true;advanceArt();let pts=help?3:10;if(!help)run.clean++;else run.miss.push(item);run.earned+=pts;if(i!=null)db.scores[i]=help?1:2
-save(pts);$('task').querySelectorAll('button').forEach(b=>b.disabled=true);$('hint').innerHTML='';$('feed').innerHTML='<div class="note good"><b>'+(help?'Solved with practice':'First try')+' · +'+pts+' XP</b><br>'+a+'</div>'+big(run.n+1===run.list.length?'See results':'Continue','run.n++;ask()');$('feed').scrollIntoView({block:'nearest'})}
-function finish(){let {title,k,clean,earned,list,tab,miss}=run,old=db.best[title]||0;let rate=Math.round(100*clean/list.length);db.best[title]=Math.max(old,rate);if(tab&&menu.some(m=>m[0]===title))db.games[title]=true;show(tab,'<section class="hero"><small>'+title+'</small><h1>Finish line</h1><p>'+clean+' of '+list.length+' independent · +'+earned+' XP</p>'+scene+'</section><section><h2>'+(rate>old?'New personal best':'Round complete')+'</h2><p>Best accuracy for this activity is '+db.best[title]+'%. Hints count as practice. Speed never affects your score.</p>'+(miss.length?big('Retry assisted questions','start(run.title+\' review\',mix(run.miss),run.tab)'):'')+(k>=0&&k<10?big('Next leg','leg('+(k+1)+')'):'')+btn('Play again','start(run.title,mix(run.list),run.tab,run.k)','wide')+btn(tab?'All games':'Course map',tab?'games()':'home()','wide soft')+drawDad()+'</section>')}
+let prize=unlockPet()+rewardText(pts);save(pts);$('task').querySelectorAll('button').forEach(b=>b.disabled=true);$('hint').innerHTML='';$('feed').innerHTML='<div class="note good">'+petRow((help?'Solved with practice':'First try')+' · +'+pts+' XP'+(prize?'<br>'+prize:''),'yay')+'<p>'+a+'</p>'+'</div>'+big(run.n+1===run.list.length?'See results':'Continue','run.n++;ask()');$('feed').scrollIntoView({block:'nearest'})}
+function finish(){let {title,k,clean,earned,list,tab,miss}=run,old=db.best[title]||0;let rate=Math.round(100*clean/list.length);db.best[title]=Math.max(old,rate);if(tab&&menu.some(m=>m[0]===title))db.games[title]=true;show(tab,'<section class="hero"><small>'+title+'</small><h1>Finish line</h1><p>'+clean+' of '+list.length+' independent · +'+earned+' XP</p>'+scene+'</section><section><h2>'+(rate>old?'New personal best':'Round complete')+'</h2><p>Best accuracy for this activity is '+db.best[title]+'%. Hints count as practice. Speed never affects your score.</p>'+(miss.length?big('Retry assisted questions','start(run.title+\' review\',mix(run.miss),run.tab)'):'')+(k>=0&&k<10?big('Next leg','leg('+(k+1)+')'):'')+btn('Play again','start(run.title,mix(run.list),run.tab,run.k)','wide')+btn(tab?'All games':'Course map',tab?'games()':'home()','wide soft')+btn('Visit habitat','den()','wide soft')+drawDad()+'</section>')}
 const menu=[['Mole Mountain','Estimate, then convert.','mountain'],['Unit Relay','Flip factors to cancel units.','units'],['Build an Atom','Set the particles and charge.','atom'],['Charge Balance','Build a neutral compound.','balance'],['Precision Lab','Tap significant digits.','digits'],['Chemistry Detective','Spot the mistake.','detect'],['Element Hunt','Find clues in the table.','hunt'],['Electron Hotel','Place electrons in orbitals.','hotel']]
 function games(){show(1,'<small>Practice lab</small><h1>Choose a game</h1><p>Short rounds with new examples. Your original 55 stay in the guide.</p><div class="grid">'+menu.map(([t,d,f],i)=>btn(icon(i)+'<small>0'+(i+1)+' / '+(db.best[t]===undefined?'Play':db.best[t]+'% best')+'</small><strong>'+t+'</strong><p>'+d+'</p>',f+'()','tile')).join('')+'</div>'+big('Run the cross-country course','home()')+btn('Practice final','examMenu()','wide'))}
 function quiz(q,right,w1,w2,h,a){return {q,right,wrong:[w1,w2],h,a}}
@@ -76,8 +83,8 @@ function newExam(){if(db.exam&&!db.exam.finished&&!confirm('Replace the unfinish
 let tick
 function exam(){clearInterval(tick);let e=db.exam;if(e.finished)return results();let i=e.order[e.pos],q=Q[i];show(3,'<small>Final · '+(e.pos+1)+' / 55 <span id="clock"></span></small>'+meter(e.pos,55)+'<section><small>Worksheet '+(i+1)+'</small><h2>'+q[0]+'</h2>'+e.opts[i].map(j=>btn(q[j],'answer('+j+')','wide opt '+(e.answers[i]===j?'picked':''))).join('')+'</section><div class="row">'+(e.pos?btn('Back','db.exam.pos--;exam()'):'')+(e.answers[i]?btn(e.pos===54?'Finish':'Next','advance()','primary'):'')+'</div>');if(e.time)tick=setInterval(()=>{if(!$('clock'))return clearInterval(tick);let s=Math.floor((Date.now()-e.time)/1000);$('clock').textContent=' · '+Math.floor(s/60)+'m '+s%60+'s'},1000)}
 function answer(j){let e=db.exam;e.answers[e.order[e.pos]]=j;exam()}
-function advance(){let e=db.exam;if(e.pos<54)e.pos++;else{e.finished=true;drawDad();db.finalLetter={id:db.lastDad,own:db.currentDad};e.elapsed=e.time?Math.round((Date.now()-e.time)/60000):null;e.order.forEach(i=>db.scores[i]=e.answers[i]===3?2:1);db.record=Math.max(db.record||0,ready().length);save(ready().length*10)}exam()}
-function results(){let e=db.exam,wrong=e.order.filter(i=>e.answers[i]!==3);show(3,'<h1>'+(55-wrong.length)+' / 55 correct</h1><p>Personal best '+db.record+' / 55'+(e.elapsed!==null?' · '+e.elapsed+' min':'')+'</p>'+(wrong.length?big('Retry missed questions','retryExam()'):'')+(e.finished&&db.finalLetter?dadCard(db.finalLetter.id,db.finalLetter.own):'')+'<p>Compare your written work with the reasoning below. Check the setup, units and rounding.</p>'+e.order.map(i=>'<details><summary>'+ (i+1)+'. '+(wrong.includes(i)?'Review':'Correct')+' · '+Q[i][0]+'</summary><p>Your choice was '+Q[i][e.answers[i]]+'</p>'+Q[i][2]+'</details>').join(''))}
+function advance(){let e=db.exam;if(e.pos<54)e.pos++;else{e.finished=true;drawDad();db.finalLetter={id:db.lastDad,own:db.currentDad};e.elapsed=e.time?Math.round((Date.now()-e.time)/60000):null;e.order.forEach(i=>db.scores[i]=e.answers[i]===3?2:1);db.finalPrize=unlockPet()+rewardText(ready().length*10);db.record=Math.max(db.record||0,ready().length);save(ready().length*10)}exam()}
+function results(){let e=db.exam,wrong=e.order.filter(i=>e.answers[i]!==3);show(3,'<h1>'+(55-wrong.length)+' / 55 correct</h1><p>Personal best '+db.record+' / 55'+(e.elapsed!==null?' · '+e.elapsed+' min':'')+'</p>'+(wrong.length?big('Retry missed questions','retryExam()'):'')+(db.finalPrize?petRow(db.finalPrize,'yay'):'')+(e.finished&&db.finalLetter?dadCard(db.finalLetter.id,db.finalLetter.own):'')+'<p>Compare your written work with the reasoning below. Check the setup, units and rounding.</p>'+e.order.map(i=>'<details><summary>'+ (i+1)+'. '+(wrong.includes(i)?'Review':'Correct')+' · '+Q[i][0]+'</summary><p>Your choice was '+Q[i][e.answers[i]]+'</p>'+Q[i][2]+'</details>').join(''))}
 function retryExam(){let e=db.exam;start('Final review',e.order.filter(i=>e.answers[i]!==3).map(mc),0)}
 function stats(){let n=ready().length,g=Object.keys(db.games).length,streak=0,d=new Date();if(!db.days.includes(d.toDateString()))d.setDate(d.getDate()-1);while(db.days.includes(d.toDateString())){streak++;d.setDate(d.getDate()-1)}
 show(4,'<small>Training log</small><h1>Your progress</h1><section><h2>'+streak+' day streak</h2><p>'+n+' independent · '+weak().length+' for review · '+(55-n-weak().length)+' untried</p>'+meter(n,55)+'<p class="muted">Based on your latest scored attempt. Your guide is for practice. Game points are separate from question counts.</p>'+(weak().length?big('Practice weak spots','review()'):'')+'</section><h2>Achievements</h2>'+[['First steps',n,5],['Independent thinker',n,10],['Lab explorer',g,8],['Panther scholar',n,55]].map(([t,x,y])=>'<section><b>'+t+'</b> · '+(x>=y?'Earned':x+' of '+y)+meter(Math.min(x,y),y)+'</section>').join('')+'<h2>Personal bests</h2>'+Object.entries(db.best).map(([t,r])=>'<p>'+t+' · '+r+'%</p>').join('')+personalPanel()+'<p class="muted">Progress and messages stay in this browser when storage is available. Opening the file on a different device starts a separate record.</p>')}
@@ -121,15 +128,15 @@ return '<rect width="330" height="94" fill="#103e89"/>'+dot(266,30,19,'#d6efff')
 function jogger(){
  const side=(back,arm)=>{
  const cls=(arm?'sleeve':'thigh')+(arm!==back?' offset':'')
- return group(arm?2:0,arm?-22:-14,'<g class="'+cls+'" stroke="'+(back?'#83ceff':'white')+'" stroke-width="'+(arm?2.7:3.3)+'" stroke-linecap="round" stroke-linejoin="round" fill="none">'+(arm?'<path d="M0 0L0 6L6 5"/>':'<path d="M0 0V7"/>'+group(0,7,'<path class="calf" d="M0 0V7H3"/>'))+'</g>')
+ return group(arm?2:0,arm?-22:-14,'<g class="'+cls+'" stroke="'+(arm&&back?'#83ceff':'white')+'" stroke-width="'+(arm?2.7:3.3)+'" stroke-linecap="round" stroke-linejoin="round" fill="none">'+(arm?'<path d="M0 0L0 6L6 5"/>':'<path d="M0 0V7"/>'+group(0,7,'<path class="calf" d="M0 0V7H3"/>'))+'</g>')
  }
- return '<g class="jogger">'+side(true,false)+side(true,true)+'<path d="M0 -14L2 -22" stroke="#76eaff" stroke-width="6" stroke-linecap="round"/>'+side(false,false)+side(false,true)+dot(4,-28,4,'white')+'</g>'
+ return '<g class="jogger">'+group(1,-30,'<path class="ponytail" d="M0 0C-5 -7-9 0-10 5Q-12 11-18 9C-12 16-7 10-5 5Q-3 0 0 2Z" fill="#673d32" stroke="#ffe1ab" stroke-width=".9"/>')+side(true,false)+side(true,true)+'<path d="M0 -14L2 -22" stroke="#76eaff" stroke-width="6" stroke-linecap="round"/>'+side(false,false)+side(false,true)+dot(4,-28,4,'#fff2df')+'<path d="M1 -25Q-3 -30 2 -32Q7 -35 8 -29Q5 -31 3 -29Z" fill="#673d32" stroke="#ffe1ab" stroke-width=".7"/>'+dot(0,-30,1.5,'#73efff')+'</g>'
 }
 function trail(n,k,mountain=false,jog=false){
 let pos=j=>mountain?[19+289*j/k,80-51*j/k]:[19+289*j/k,81]
 let path=mountain?'M19 80L308 29':'M19 81H308',p=pos(n)
-let limb=(x,y,back,arm)=>group(x,y,'<g class="limb '+(back?'back':'')+'"><path d="'+(arm?(back?'M0 0l-6 5 4 4':'M0 0l4 6 5 -4'):(back?'M0 0l-3 7 -7 4':'M0 0l6 5 1 7 3 0'))+'" stroke="'+(back?'#86cfff':'white')+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>')
-return svg(330,94,landscape()+'<path d="'+path+'" stroke="#002147" stroke-width="10"/><path d="'+path+'" stroke="#c7e4ff" stroke-width="2" stroke-dasharray="4 4"/>'+seq(k+1).map(i=>dot(...pos(i),k>15?1.5:3,i<=n?'#6cf5ed':'#dce9ff')).join('')+group(...pos(k),'<path d="M0 0v-22h14l-4 5 4 4H0" stroke="#fff" fill="#67e6ff"/>')+'<g class="runner" transform="translate('+p[0]+' '+p[1]+')">'+(mountain?dot(0,0,6,'white')+dot(0,0,3,'#003da5'):jog?jogger():limb(0,-13,true,false)+limb(3,-21,true,true)+'<path d="M0 -13L3 -21" stroke="#72eaff" stroke-width="6" stroke-linecap="round"/>'+limb(0,-13,false,false)+limb(3,-21,false,true)+dot(5,-27,4,'white'))+'</g>','trail')
+let limb=(x,y,back,arm)=>group(x,y,'<g class="limb '+(back?'back':'')+'"><path d="'+(arm?(back?'M0 0l-6 5 4 4':'M0 0l4 6 5 -4'):(back?'M0 0l-3 7 -7 4':'M0 0l6 5 1 7 3 0'))+'" stroke="'+(arm&&back?'#86cfff':'white')+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>')
+return svg(330,94,landscape()+'<path d="'+path+'" stroke="#002147" stroke-width="10"/><path d="'+path+'" stroke="#c7e4ff" stroke-width="2" stroke-dasharray="4 4"/>'+seq(k+1).map(i=>dot(...pos(i),k>15?1.5:3,i<=n?'#6cf5ed':'#dce9ff')).join('')+group(...pos(k),'<path d="M0 0v-22h14l-4 5 4 4H0" stroke="#fff" fill="#67e6ff"/>')+'<g class="runner" transform="translate('+p[0]+' '+p[1]+')">'+(mountain?dot(0,0,6,'white')+dot(0,0,3,'#003da5'):jog?jogger()+'<g transform="translate('+(p[0]<160?8:-39)+' -21) scale(.25)">'+hog('scurry')+'</g>':limb(0,-13,true,false)+limb(3,-21,true,true)+'<path d="M0 -13L3 -21" stroke="#72eaff" stroke-width="6" stroke-linecap="round"/>'+limb(0,-13,false,false)+limb(3,-21,false,true)+dot(5,-27,4,'white'))+'</g>','trail')
 }
 function icon(i){
 let art=[
@@ -198,5 +205,87 @@ let rotation=r=>r.replace(')','deg)')
 beam.animate?.([{transform:rotation(oldAngle)},{transform:rotation(beam.getAttribute('transform'))}],{duration:360,easing:'ease-out'})
 }
 
-motion();home()
+const outfits=['Blue scarf','Race bib','Lab goggles','Silver medal','Finish crown'],gates=[0,5,15,30,55]
+function petName(){return esc(db.petName||'Pip')}
+function petRank(){return Math.max(db.petBest||0,ready().length)}
+function hog(face='idle',gear=db.petGear||0){
+const white='#fff5dc',navy='#132a50',tan='#cd9166',ink='#392840'
+let paw=(x,y,c)=>'<g transform="translate('+x+' '+y+')"><path class="'+c+'" d="M-4 -6Q-8 4 0 4H8Q11 -1 4 -3L4 -6" fill="'+tan+'" stroke="'+navy+'" stroke-width="2"/></g>'
+let quills='<path fill="#62405a" stroke="#172745" stroke-width="3" stroke-linejoin="round" d="M30 78L10 73 16 67 3 59 12 52 3 43 16 41 10 28 24 29 21 15 36 20 39 6 50 15 61 4 65 17 80 10 77 24 91 23 84 36 95 40 79 65Z"/><path fill="#966056" d="M12 43L23 43 18 34 31 34 29 23 41 29 44 16 53 25 60 15 63 25 73 20 70 32Q42 32 29 62Z"/><path stroke="#ffc990" stroke-width="3" stroke-linecap="round" d="M20 50l6 3m0-13 6 4m3-13 4 5m9-11 2 5m9-7 1 4M14 60l7 3m3 5 5 1"/>'
+let eyes=(x,y)=>group(x,y,face==='yay'?'<path d="M-5 0Q0-8 5 0" fill="none" stroke="#36223b" stroke-width="3.5" stroke-linecap="round"/>':'<g class="blink">'+dot(0,0,5.4,ink)+dot(1,-2,1.9,'white')+'</g>')
+let mask='<path fill="'+white+'" stroke="'+ink+'" stroke-width="2.5" d="M29 61Q32 31 58 31Q66 31 74 39Q80 27 92 36Q98 40 100 50L112 55Q110 68 90 72Q82 85 54 83Q26 82 29 61Z"/>'
+let extra=['','<rect x="40" y="60" width="23" height="17" rx="3" fill="white" stroke="#003da5"/>'+txt(51.5,73,'55',12,'#003da5'),'<path d="M48 48L56 49M78 49L83 48" stroke="#003da5" stroke-width="4"/><g stroke="#003da5" stroke-width="3" fill="#60deff" fill-opacity=".18"><circle cx="67" cy="49" r="11"/><circle cx="94" cy="48" r="11"/></g>','<path d="M37 51L50 67 46 80 35 66" fill="#003da5"/>'+dot(45,72,9,'#99afca')+dot(45,72,6,'#e3f6ff')+txt(45,76,'1',10,navy),'<path d="M60 26L53 8 67 14 75 2 81 15 96 8 87 28Z" fill="#ffd074" stroke="#623d25" stroke-width="2"/>'+dot(75,19,3,'#003da5')][gear]
+return '<g class="hedge '+face+'">'+paw(39,84,'hind')+paw(77,84,'fore')+quills+mask+dot(49,35,10,ink)+dot(49,35,7,tan)+dot(49,36,4,'#faad9b')+'<path d="M37 46Q35 72 72 78L67 85Q28 83 29 49Z" fill="#1264e3" stroke="#002147" stroke-width="2"/><path d="M32 54L9 49 15 58 6 65 35 63Z" fill="#2173e7" stroke="#002147" stroke-width="2"/>'+dot(60,61,5,'#ffb39e')+eyes(67,49)+eyes(94,48)+dot(109,55,6,ink)+dot(110,53,2,'white')+'<path d="M78 61q5 '+(face==='yay'?12:7)+' 11 0" stroke="#41293a" stroke-width="2.5" stroke-linecap="round" fill="'+(face==='yay'?'#f58383':'none')+'"/>'+extra+'</g>'
+}
+function portrait(m='idle'){return svg(120,96,hog(m),'portrait')}
+function petRow(t,m='idle'){return '<div class="petrow">'+portrait(m)+'<div><small>'+petName()+'</small><div>'+t+'</div></div></div>'}
+function petHome(){
+let best=petRank(),next=gates.findIndex(g=>g>best)
+return '<section class="petbox"><small>Running buddy</small><button class="petbtn" id="petgreet" onclick="greet()">'+petRow('Tap for a little encouragement.')+'</button><p class="muted">'+(next<0?'Every accessory unlocked.':outfits[next]+' unlocks at '+gates[next]+' independent answers. Best so far is '+best+'.')+'</p>'+big('Visit '+petName()+'’s habitat','den()')+'<p class="muted">'+denProgress()+'</p><details><summary>Name and dress your hedgehog</summary><label>Name<input maxlength="18" class="wide" id="petname" value="'+petName()+'"></label><label>Accessory<select class="wide" id="petoutfit">'+outfits.map((o,i)=>'<option value="'+i+'" '+(gates[i]>best?'disabled ':'')+(i===(db.petGear||0)?'selected':'')+'>'+o+(gates[i]>best?' ('+gates[i]+' answers)':'')+'</option>').join('')+'</select></label>'+big('Save buddy','keepPet()')+'</details></section>'
+}
+function keepPet(){db.petName=$('petname').value.trim().slice(0,18)||'Pip';let g=Number($('petoutfit').value);if(gates[g]<=petRank())db.petGear=g;home();$('petgreet').scrollIntoView({block:'nearest'})}
+let greeting=0
+function greet(){
+let words=['Tiny paws, steady pace. Let’s take five questions together.','You can borrow my goggles. I might need them back for the lab.','I brought the quills. You bring the pencil.','My favorite element? Neon. It lights up my night runs.','If a problem feels huge, start by circling the unit you need.','I’m on your team for every mile, Lanea.']
+$('petgreet').innerHTML=petRow(words[greeting++%words.length],'yay')
+}
+function unlockPet(){
+let prev=db.petBest||0;db.petBest=petRank()
+let newGear=outfits.filter((o,i)=>gates[i]>prev&&gates[i]<=db.petBest)
+return newGear.length?'Unlocked '+newGear.join(' and ')+'. Choose your gear on the Course page.':''
+}
+function sight(){return '<button class="petbtn" onclick="hint()">'+petRow('Tap for a hint')+'</button>'}
+
+const furniture=[
+['Cedar cottage',0,'house'],['Berry bowl',10,'food'],['Bluebell pot',25,'plant'],['Sky wheel',50,'wheel'],['Birch tunnel',80,'tunnel'],['Race pennants',110,'flags'],['Apple slices',140,'food'],['Moonlight cabin',180,'house'],['Silver wheel',220,'wheel'],['Wildflowers',260,'plant'],['Star lights',300,'flags'],['Mountain tunnel',350,'tunnel'],['Forest lodge',410,'house'],['Aurora wheel',475,'wheel'],['Summit trophy',550,'cup']]
+db.den??={house:0}
+function rewardText(points){let a=furniture.filter(([,xp])=>xp>db.xp&&xp<=db.xp+points);return a.length?' Habitat unlocked: '+a.map(x=>x[0]).join(', ')+'.':''}
+function denProgress(){
+ let next=furniture.find(x=>x[1]>db.xp)
+ return next?(next[1]-db.xp)+' XP until '+next[0].toLowerCase():'All 15 habitat items unlocked'
+}
+function habitatArt(action=''){
+let d=db.den,night=db.night,wood=d.house===7?'#6b94dd':d.house===12?'#509d92':'#da8d56',rim=d.wheel===8?'#f6f9ff':d.wheel===13?'#66f2d3':'#3479df'
+let art='<defs><linearGradient id="dawn" x2="0" y2="1"><stop stop-color="'+(night?'#091943':'#75bfff')+'"/><stop offset="1" stop-color="'+(night?'#536aaa':'#ebfbff')+'"/></linearGradient></defs><rect width="360" height="240" fill="url(#dawn)"/>'
+art+=night?seq(23).map(i=>dot(i*83%360,i*31%75,1+i%2*.5,'#d5edff')).join('')+dot(286,36,19,'#fff6d1')+dot(294,30,17,'#1d3064'):dot(286,36,25,'#fff5c5')+'<path fill="#fff" opacity=".85" d="M29 38q0-11 11-10a14 14 0 0 1 28-1q18-2 15 11Z"/>'
+art+='<path fill="#5783c7" d="M0 99L76 53 118 78 196 24 257 81 311 49 360 85V154H0Z"/><path fill="#e8f5ff" d="M143 61L196 24 232 58 203 46 194 53 181 42Z"/><path fill="#275881" d="M0 78Q83 66 152 99T360 74V150H0Z"/>'
+art+=seq(23).map(i=>group(i*17,130,'<path transform="scale('+(0.5+(i*7%13)/15)+')" fill="'+(i%2?'#164564':'#18395b')+'" d="M0 -46l-11 23h5L-18 1h36L6-23h5Z"/>')).join('')
+art+='<path fill="'+(night?'#30656c':'#65aea2')+'" d="M0 119Q100 110 182 124T360 113V240H0Z"/><path fill="'+(night?'#49808a':'#93d0ac')+'" d="M0 168Q140 126 360 166V240H0Z"/><path fill="#ffdfac" d="M0 224Q89 207 76 158L102 160Q120 206 360 218V240H0Z"/>'
+if(d.flags!=null)art+='<path d="M0 2Q180 54 360 2" fill="none" stroke="#16365b" stroke-width="2"/>'+seq(13).map(i=>group(12+i*28,2+26*(1-((i-6)/6.4)**2),d.flags===10?'<path fill="#fff0a0" d="M0 0l3 5 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1Z"/>':'<path fill="'+['#003da5','white','#abc6ec'][i%3]+'" d="M-9 0H9L0 17Z"/>')).join('')
+if(d.house!=null)art+=group(10,66,'<rect x="11" y="36" width="105" height="69" rx="6" fill="'+wood+'" stroke="#392f4a" stroke-width="3"/>'+seq(5).map(i=>'<path d="M13 '+(47+i*12)+'h101" stroke="#172745" opacity=".22"/>').join('')+'<path d="M2 42L63 0 126 42 118 51 63 16 9 51Z" fill="#123b78" stroke="#fff" stroke-width="2"/><path fill="#252342" d="M50 105V78a24 24 0 0 1 48 0v27Z"/>'+dot(31,67,12,'#173258')+dot(31,67,9,night?'#ffdb89':'#b9f2ff')+'<path d="M31 58v18M22 67h18" stroke="#173258" stroke-width="2"/>'+dot(63,36,8,'#fff4d9')+txt(63,40,'L',11,'#003da5'))
+if(d.wheel!=null)art+=group(287,116,'<path d="M-32 61L0 0 32 61Z" fill="#12345a"/><g class="'+(action==='run'?'roll':'')+'">'+dot(0,0,55,'#173662')+dot(0,0,50,rim)+dot(0,0,42,'#214c88')+seq(16).map(i=>'<path transform="rotate('+22.5*i+')" d="M0 -46V-39" stroke="white" stroke-width="3"/>').join('')+dot(0,0,7,rim)+'</g>')
+if(d.plant!=null)art+=group(24,201,[-9,0,9].map((x,i)=>group(x,i===1?-16:-6,'<path d="M0 0V24" stroke="#135954" stroke-width="3"/>'+seq(5).map(j=>dot(6*Math.cos(1.257*j),6*Math.sin(1.257*j),4,d.plant===9?'#ffcb66':'#4867cd')).join('')+dot(0,0,3,'white'))).join('')+'<path d="M-16 4h32l-5 20h-22Z" fill="#ae583e"/>')
+if(d.cup!=null)art+=group(182,107,'<path d="M-15 0Q-34 1-10 17M15 0Q34 1 10 17" fill="none" stroke="#ffc756" stroke-width="5"/><path d="M-17-4H17Q15 15 3 20V29H12V34H-12V29H-3V20Q-15 15-17-4" fill="#ffdc70"/>'+txt(0,10,'55',11,'#52300d'))
+function buddy(x,y,size,m){return group(x,y,'<g transform="scale('+size+')">'+hog(m)+'</g>')}
+if(action==='nap')art+=buddy(61,137,.37,'idle')+txt(108,129,'z Z',13)
+else if(action==='run')art+=buddy(254,111,.53,'scurry')
+else if(action==='explore')art+='<g class="explore">'+buddy(202,176,.54,'scurry')+'</g>'
+else if(action==='eat')art+=buddy(82,157,.68,'thinking')
+else art+=buddy(118,129,.77,action==='play'?'yay':'idle')
+if(d.tunnel!=null)art+=group(270,177,'<path d="M0 49V28Q0 0 24 0H56Q80 0 80 28V49Z" fill="'+(d.tunnel===11?'#5366aa':'#bd7044')+'"/>'+[8,20,32,44].map(x=>'<path d="M'+x+' 48V27Q'+x+' 8 '+(x+15)+' 1" stroke="#ffe3be" fill="none" stroke-width="3"/>').join('')+'<path d="M46 49V27a15 22 0 0 1 30 0V49Z" fill="#352845"/>')
+if(d.food!=null)art+=group(168,220,'<ellipse rx="27" ry="6" fill="#214577"/>'+seq(7).map(i=>dot(-18+i*6,-5-i%2*4,6,d.food===6?'#fff0bb':i%2?'#a33861':'#6876d5')).join('')+'<path d="M-27-4H27L20 11H-20Z" fill="#124da6" stroke="#e5f6ff" stroke-width="2"/>')
+return svg(360,240,art,'denart')
+}
+function useGear(i){
+let [,cost,slot]=furniture[i];if(db.xp<cost)return
+if(db.den[slot]===i)delete db.den[slot];else db.den[slot]=i
+save();redecorate()
+}
+function activities(){
+return [['play','Say hello'],['eat','Feed','food'],['run','Run','wheel'],['explore','Explore','tunnel'],['nap','Rest','house']].filter(x=>!x[2]||db.den[x[2]]!=null).map(([id,t])=>btn(t,"petAction('"+id+"')",'soft')).join('')
+}
+function petAction(action){
+$('scenery').innerHTML=habitatArt(action)
+$('petstory').textContent=(db.petName||'Pip')+' '+({play:'does a little jump for you.',eat:'takes a snack break.',run:'is training for the next race.',explore:'dashes through the tunnel.',nap:'settles in for a quiet rest.'}[action]||'is ready to play.')
+}
+function redecorate(){
+petAction('idle');$('activities').innerHTML=activities()
+$('items').innerHTML=furniture.map(([name,cost,key],i)=>'<button '+(cost>db.xp?'disabled':('onclick="useGear('+i+')" aria-pressed="'+(db.den[key]===i)+'"'))+' class="tile '+(db.den[key]===i?'picked':'')+'"><strong>'+name+'</strong><small>'+(cost>db.xp?cost+' XP':db.den[key]===i?'Remove':'Place')+'</small></button>').join('')
+}
+function den(){
+show(0,'<div class="row"><small>Panther trail</small>'+btn('Back to course','home()')+'</div><h1>'+petName()+'’s habitat</h1><div id="scenery"></div><div class="row"><span id="petstory" aria-live="polite"></span>'+btn(db.night?'Day':'Night','db.night=!db.night;den()','soft')+'</div><div id="activities"></div><h2>Make it yours</h2><p>'+denProgress()+'. Earn XP in lessons and games. Placing an item is free. Pick another of the same kind to swap it.</p><div class="grid" id="items"></div>'+big('Continue studying','home()'))
+redecorate()
+}
+
+unlockPet();motion();home()
 </script></html>
